@@ -1,0 +1,91 @@
+# ============================================================
+# Base Configuration — shared across all backbones
+# ============================================================
+
+project:
+  name: detr-vsl
+  version: "0.1.0"
+  seed: 42
+  output_dir: outputs
+
+# ----------------------------------------------------------
+# Data
+# ----------------------------------------------------------
+data:
+  video_dir: Dataset/Videos
+  label_file: Dataset/Labels/label.csv
+  cache_dir: cache/frames
+  n_frames: 16               # Temporal depth: uniformly sampled frames per clip
+  img_size: 224              # Spatial resize (H=W)
+  train_ratio: 0.70
+  val_ratio: 0.15            # test_ratio derived: 1 - train - val = 0.15
+  batch_size: 8
+  num_workers: 4
+  pin_memory: true
+  drop_last: true
+  # Group B/N/T regional variants → same split bucket (prevent data leakage)
+  group_regional_variants: true
+
+# ----------------------------------------------------------
+# Model
+# ----------------------------------------------------------
+model:
+  backbone: resnet50         # Override in backbone-specific configs
+  pretrained: true
+  freeze_backbone: false
+  feature_dim: 256           # d_model of transformer
+  num_queries: 1             # One sign per video (single classification)
+  # Transformer
+  transformer:
+    d_model: 256
+    nhead: 8
+    num_encoder_layers: 6
+    num_decoder_layers: 6
+    dim_feedforward: 2048
+    dropout: 0.1
+    activation: relu
+    normalize_before: false
+  # Positional encoding
+  pos_encoding:
+    spatial: learned         # learned | sinusoidal
+    temporal: sinusoidal
+
+# ----------------------------------------------------------
+# Training
+# ----------------------------------------------------------
+training:
+  epochs: 100
+  optimizer:
+    type: adamw
+    lr: 1.0e-4
+    weight_decay: 1.0e-4
+    backbone_lr_factor: 0.1  # lower LR for frozen/fine-tuned backbone
+  scheduler:
+    type: cosine_with_warmup
+    warmup_epochs: 5
+    min_lr: 1.0e-6
+  loss:
+    label_smoothing: 0.1
+  grad_clip: 0.1
+  mixed_precision: true      # torch.cuda.amp
+  # Early stopping
+  patience: 15
+  monitor_metric: val/top1_acc
+  monitor_mode: max
+
+# ----------------------------------------------------------
+# Inference
+# ----------------------------------------------------------
+inference:
+  confidence_threshold: 0.5
+  smoothing_window: 5        # frames for temporal majority vote
+  device: auto               # auto | cpu | cuda | mps
+
+# ----------------------------------------------------------
+# Logging
+# ----------------------------------------------------------
+logging:
+  tensorboard: true
+  log_dir: runs
+  save_top_k: 3
+  log_every_n_steps: 10

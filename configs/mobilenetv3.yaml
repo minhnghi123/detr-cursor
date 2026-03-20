@@ -1,0 +1,22 @@
+# MobileNetV3-Large backbone overrides
+defaults:
+  - base
+
+model:
+  backbone: mobilenetv3_large
+  pretrained: true
+  freeze_backbone: false
+  feature_dim: 256
+  backbone_out_channels: 960    # MobileNetV3-Large last feature channels
+
+training:
+  optimizer:
+    lr: 1.0e-4
+    backbone_lr_factor: 0.1
+  # MobileNet is lighter → slightly larger batch possible
+  
+data:
+  batch_size: 16
+
+project:
+  output_dir: outputs/mobilenetv3

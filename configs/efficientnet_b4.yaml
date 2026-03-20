@@ -1,0 +1,23 @@
+# EfficientNet-B4 backbone overrides
+defaults:
+  - base
+
+model:
+  backbone: efficientnet_b4
+  pretrained: true
+  freeze_backbone: false
+  feature_dim: 256
+  backbone_out_channels: 1792   # EfficientNet-B4 last feature channels
+  img_size: 380                 # EfficientNet-B4 native resolution
+
+data:
+  img_size: 380
+  batch_size: 6                 # Reduce batch for larger resolution
+
+training:
+  optimizer:
+    lr: 5.0e-5                  # Slightly lower LR for larger model
+    backbone_lr_factor: 0.1
+
+project:
+  output_dir: outputs/efficientnet_b4

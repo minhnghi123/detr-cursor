@@ -1,0 +1,55 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# uv
+uv.lock
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Training outputs
+outputs/
+runs/
+checkpoints/
+*.pth
+*.pt
+*.ckpt
+
+# Preprocessed cache
+cache/
+frames_cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+logs/
+*.log
+tensorboard_logs/
+
+# Configs with secrets
+.env
+
+Dataset/Videos/*

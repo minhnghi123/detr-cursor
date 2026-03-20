@@ -1,0 +1,18 @@
+# ResNet-50 backbone overrides
+defaults:
+  - base
+
+model:
+  backbone: resnet50
+  pretrained: true
+  freeze_backbone: false
+  feature_dim: 256
+  backbone_out_channels: 2048   # ResNet-50 layer4 output channels
+
+training:
+  optimizer:
+    lr: 1.0e-4
+    backbone_lr_factor: 0.1
+
+project:
+  output_dir: outputs/resnet50

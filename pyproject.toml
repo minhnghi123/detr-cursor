@@ -1,0 +1,91 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "detr-vsl"
+version = "0.1.0"
+description = "DETR-based Vietnamese Sign Language Recognition with multiple backbone comparison"
+authors = [{ name = "DETR VSL Team" }]
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+dependencies = [
+    # Core Deep Learning — CUDA 12.6 build served from PyTorch index
+    "torch>=2.2.0",
+    "torchvision>=0.17.0",
+    "torchaudio>=2.2.0",
+    # Model Zoo
+    "timm>=0.9.16",
+    # Data Processing
+    "opencv-python>=4.9.0",
+    "numpy>=1.26.0",
+    "pandas>=2.2.0",
+    "Pillow>=10.2.0",
+    "einops>=0.7.0",
+    # Config Management
+    "omegaconf>=2.3.0",
+    "pyyaml>=6.0.1",
+    "hydra-core>=1.3.2",
+    # Training Utilities
+    "tqdm>=4.66.0",
+    "tensorboard>=2.16.0",
+    "scikit-learn>=1.4.0",
+    # Visualization & Reporting
+    "matplotlib>=3.8.0",
+    "seaborn>=0.13.0",
+    "rich>=13.7.0",
+    "tabulate>=0.9.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.3.0",
+    "mypy>=1.9.0",
+    "ipykernel>=6.29.0",
+    "jupyter>=1.0.0",
+]
+
+[project.scripts]
+vsl-train      = "vsl.scripts.train:main"
+vsl-evaluate   = "vsl.scripts.evaluate:main"
+vsl-predict    = "vsl.scripts.predict:main"
+vsl-compare    = "vsl.scripts.compare_backbones:main"
+vsl-preprocess = "vsl.scripts.preprocess_dataset:main"
+vsl-realtime   = "vsl.scripts.realtime:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/vsl"]
+
+# -----------------------------------------------------------------------
+# uv: use the PyTorch CUDA 12.6 index for torch / torchvision / torchaudio
+# Driver 576 supports CUDA 12.x — cu126 is the matching stable build.
+# -----------------------------------------------------------------------
+[tool.uv.sources]
+torch      = { index = "pytorch-cu126" }
+torchvision = { index = "pytorch-cu126" }
+torchaudio  = { index = "pytorch-cu126" }
+
+[[tool.uv.index]]
+name     = "pytorch-cu126"
+url      = "https://download.pytorch.org/whl/cu126"
+explicit = true
+
+[tool.ruff]
+line-length    = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "N", "UP"]
+
+[tool.mypy]
+python_version      = "3.11"
+ignore_missing_imports = true
+strict = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts   = "-v --cov=src/vsl --cov-report=term-missing"
